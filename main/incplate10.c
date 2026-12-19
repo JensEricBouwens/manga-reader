@@ -39,6 +39,7 @@ struct Inkplate10 {
 
 void clean(uint8_t c, uint8_t rep);
 void gpioInit();
+esp_err_t einkOn();
 
 esp_err_t display1b(struct Inkplate10 *self, bool leaveOn) {
   esp_err_t ret = einkOn();
@@ -211,4 +212,39 @@ void pinsAsOutputs() {
   gpio_set_direction(GPIO_NUM_25, GPIO_MODE_OUTPUT);
   gpio_set_direction(GPIO_NUM_26, GPIO_MODE_OUTPUT);
   gpio_set_direction(GPIO_NUM_27, GPIO_MODE_OUTPUT);
+}
+
+esp_err_t einkOn() {
+	if (getPanelState())
+		return ESP_OK;
+
+	WAKEUP_SET;
+	esp_rom_delay_us(5000);
+
+	tps.enableRails();
+	tps.setPowerUpSequence(TPS_PWRUP_SEQ);
+	tps.setPowerDownSequence(TPS_PWRUP_SEQ);
+
+	pinsAsOutputs();
+	LE_CLEAR;
+	CL_CLEAR;
+
+	SPH_SET;
+	GMOD_SET;
+	SPV_SET;
+	CKV_CLEAR;
+	OE_CLEAR;
+	PWRUP_SET;
+	setPanelState(true);
+
+	if (!tps.waitPowerGood(true)) {
+		einkOff();
+		return ESP_ERR_TIMEOUT;
+	}
+
+	EPS_LOGI(TAG, "Eink turned on.");
+
+	VCOM_SET;
+	OE_SET;
+	return ESP_OK;
 }
