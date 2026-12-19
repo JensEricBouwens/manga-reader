@@ -26,6 +26,7 @@
  */
 
 #include <stdint.h>
+#include <string.h>
 
 /*
  * Inital rough draft
@@ -35,14 +36,66 @@ struct Inkplate10 {
 	// figure out what goes here later
 };
 
+void clean(uint8_t c, uint8_t rep);
+
 esp_err_t display1b(struct Inkplate10 *self, bool leaveOn) {
 	esp_err_t ret = einkOn();
 	if (ret != ESP_OK) {
 		ESP_LOGI(TAG, "Display is not on!");
 		return ret;
 	};
+	
+	clean(0, 1);
+	clean(1, 18);
+	clean(2, 1);
+	clean(0, 18);
+	clean(2, 1);
+	clean(1, 18);
+	clean(2, 1);
+	clean(0, 18);
+	clean(2, 1);
 
-	// clean goes here
+	memcpy(m_framebuffer, m_newFramebuffer, E_INK_WIDTH * E_INK_HEIGHT / 8);
+
+	for (int k = 0; k < 5; k++) {
+		uint32_t pso = (E_INK_HEIGHT * E_INK_WIDTH / 8) - 1;
+		vscanStart();
+
+		for (int i = 0; i < E_INK_HEIGHT; i++) {
+			uint8_t dram = *(m_framebuffer + pos);
+			uint8_t data = LUTB[(dram >> 4) & 0x0F];
+			hscanStart(m_pinLUT[data]);
+			data = LUTB[dram & 0x0F];
+			GPIO.out_w1ts = m_pinLUT[data] | CL;
+			GPIO.out_w1tc = DATA | CL;
+			pos--;
+
+			for (int j = 0; j < ((E_INK_WIDTH / 8) - 1); j++) {
+				dram = *(m_framebuffer + pos);
+				data = LUTB[(dram >> 4) & 0x0F];
+				GPIO.out_w1ts = m_pinLUT[data] | CL;
+				GPIO.out_w1tc = DATA | CL;
+				data = LUTB[dram & 0x0F];
+				GPIO.out_w1ts = m_pinLUT[data] | CL;
+				GPIO.out_w1tc = DATA | CL;
+				pos--;
+			}
+			GPIO.out_w1ts = CL;
+			GPIO.out_w1tc = DATA | CL;
+			vscanEnd();
+		}
+		esp_rom_delay_us(230);
+	}
+	
+	clean(2, 2);
+	clean(3, 1);
+	vscanStart();
+
+	if (!leaveON)
+		einkOff();
+
+	m_blockPartical = false;
+	return ESP_OK;
 };
 
 void clean(uint8_t c, uint8_t rep) {
