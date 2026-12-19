@@ -192,3 +192,23 @@ void gpioInit() {
   expander2.setPortDirection(IO_PORT_0, 0x00);
   expander2.setPortDirection(IO_PORT_1, 0x00);
 }
+
+void pinsAsOutputs() {
+  gpio_set_direction(GPIO_NUM_0, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_2, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_32, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_33, GPIO_MODE_OUTPUT);
+
+  expander1.setDirection(OE, IO_MODE_OUTPUT, true);
+  expander1.setDirection(GMOD, IO_MODE_OUTPUT, true);
+  expander1.setDirection(SPV, IO_MODE_OUTPUT, true);
+
+  gpio_set_direction(GPIO_NUM_4, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_5, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_18, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_19, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_23, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_25, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_26, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_27, GPIO_MODE_OUTPUT);
+}
