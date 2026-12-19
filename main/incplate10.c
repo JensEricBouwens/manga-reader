@@ -38,6 +38,7 @@ struct Inkplate10 {
 };
 
 void clean(uint8_t c, uint8_t rep);
+void gpioInit();
 
 esp_err_t display1b(struct Inkplate10 *self, bool leaveOn) {
   esp_err_t ret = einkOn();
@@ -133,3 +134,61 @@ void clean(uint8_t c, uint8_t rep) {
     esp_rom_delay_us(230);
   };
 };
+
+void gpioInit() {
+  expander1.setLevel(IO_NUM_B1, 0, true);
+
+  expander1.setDirection(VCOM, IO_MODE_OUTPUT, true);
+  expander1.setDirection(PWRUP, IO_MODE_OUTPUT, true);
+  expander1.setDirection(WAKEUP, IO_MODE_OUTPUT, true);
+  expander1.setDirection(GPIO0_ENABLE, IO_MODE_OUTPUT, true);
+  expander1.setLevel(GPIO0_ENABLE, 1, true);
+
+  expander1.setDirection(IO_NUM_B6, IO_MODE_OUTPUT, true);
+  expander1.setDirection(IO_NUM_B7, IO_MODE_OUTPUT, true);
+  expander1.setLevel(IO_NUM_B6, 0, true);
+  expander1.setLevel(IO_NUM_B7, 0, true);
+
+  gpio_set_direction(GPIO_NUM_12, GPIO_MODE_INPUT);
+  gpio_set_direction(GPIO_NUM_13, GPIO_MODE_INPUT);
+  gpio_set_direction(GPIO_NUM_14, GPIO_MODE_INPUT);
+  gpio_set_direction(GPIO_NUM_15, GPIO_MODE_INPUT);
+
+  expander1.setDirection(SD_PMOS_PIN, IO_MODE_INPUT, true);
+
+  gpio_set_direction(GPIO_NUM_0, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_2, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_32, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_33, GPIO_MODE_OUTPUT);
+  expander1.setDirection(OE, IO_MODE_OUTPUT, true);
+  expander1.setDirection(GMOD, IO_MODE_OUTPUT, true);
+  expander1.setDirection(SPV, IO_MODE_OUTPUT, true);
+
+  gpio_set_direction(GPIO_NUM_4, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_5, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_18, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_19, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_23, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_25, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_26, GPIO_MODE_OUTPUT);
+  gpio_set_direction(GPIO_NUM_27, GPIO_MODE_OUTPUT);
+
+  expander1.setDirection(IO_NUM_B2, IO_MODE_OUTPUT, true);
+  expander1.setDirection(IO_NUM_B3, IO_MODE_OUTPUT, true);
+  expander1.setDirection(IO_NUM_B4, IO_MODE_OUTPUT, true);
+  expander1.setLevel(IO_NUM_B2, 0, true);
+  expander1.setLevel(IO_NUM_B3, 0, true);
+  expander1.setLevel(IO_NUM_B4, 0, true);
+
+  expander1.setDirection(IO_NUM_B1, IO_MODE_OUTPUT, true);
+  expander1.setLevel(IO_NUM_B1, 0, true);
+
+  for (uint32_t i = 0; i < 256; ++i)
+    m_pinLUT[i] = ((i & 0x03) << 4) | (((i & 0x0C) >> 2) << 18) |
+                  (((i & 0x10) >> 4) << 23) | (((i & 0xE0) >> 5) << 25);
+
+  expander2.setPort(IO_PORT_0, 0x00);
+  expander2.setPort(IO_PORT_1, 0x00);
+  expander2.setPortDirection(IO_PORT_0, 0x00);
+  expander2.setPortDirection(IO_PORT_1, 0x00);
+}
