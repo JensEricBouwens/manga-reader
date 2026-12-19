@@ -46,7 +46,7 @@ esp_err_t display1b(struct Inkplate10 *self, bool leaveOn) {
   if (ret != ESP_OK) {
     ESP_LOGI(TAG, "Display is not on!");
     return ret;
-  };
+  }
 
   clean(0, 1);
   clean(1, 18);
@@ -61,7 +61,7 @@ esp_err_t display1b(struct Inkplate10 *self, bool leaveOn) {
   memcpy(m_framebuffer, m_newFramebuffer, E_INK_WIDTH * E_INK_HEIGHT / 8);
 
   for (int k = 0; k < 5; k++) {
-    uint32_t pso = (E_INK_HEIGHT * E_INK_WIDTH / 8) - 1;
+    uint32_t pos = (E_INK_HEIGHT * E_INK_WIDTH / 8) - 1;
     vscanStart();
 
     for (int i = 0; i < E_INK_HEIGHT; i++) {
@@ -94,12 +94,12 @@ esp_err_t display1b(struct Inkplate10 *self, bool leaveOn) {
   clean(3, 1);
   vscanStart();
 
-  if (!leaveON)
+  if (!leaveOn)
     einkOff();
 
   m_blockPartical = false;
   return ESP_OK;
-};
+}
 
 void clean(uint8_t c, uint8_t rep) {
   einkOn();
@@ -134,7 +134,7 @@ void clean(uint8_t c, uint8_t rep) {
     };
     esp_rom_delay_us(230);
   };
-};
+}
 
 void gpioInit() {
   expander1.setLevel(IO_NUM_B1, 0, true);
