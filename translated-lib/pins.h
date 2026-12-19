@@ -1,0 +1,149 @@
+/**
+ * @file pins.h
+ * @brief Pin map / control-line macros for the Inkplate 10.
+ *
+ * Machine-translated from the C++ Inkplate ESP-IDF component:
+ *   include/boards/BoardCommon.h  (pin defines and control-line macros)
+ *   include/boards/Inkplate10.h   (IO_INT_ADDR, IO_EXT_ADDR, SD_PMOS_PIN, DATA)
+ *   https://github.com/SolderedElectronics/Inkplate-ESP-IDF-component
+ *
+ * DISCLAIMER: This is a machine-assisted C++ -> C translation, not a
+ * hand-reviewed rewrite. Numbers, macros and register values are copied
+ * verbatim from the C++ source.
+ *
+ * The C++ macros call expander1.setLevel(...); here they call
+ * pcal_set_level(&expander1, ...). expander1 is declared in board-common.h.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#ifndef PINS_H
+#define PINS_H
+
+#include "pcal.h"
+#include "soc/gpio_struct.h"
+
+#define IO_INT_ADDR 0x20
+#define IO_EXT_ADDR 0x21
+
+// pin on the internal io expander which controls MOSFET for turning on and off
+// the SD card
+#define SD_PMOS_PIN IO_NUM_B2
+
+#define DATA 0x0E8C0030
+
+// enables the GPIO0/CL level shifter
+#define GPIO0_ENABLE IO_NUM_B0
+
+#define WAKEUP IO_NUM_A3
+#define WAKEUP_SET                                                             \
+  do {                                                                         \
+    pcal_set_level(&expander1, WAKEUP, 1, true);                               \
+  } while (0)
+#define WAKEUP_CLEAR                                                           \
+  do {                                                                         \
+    pcal_set_level(&expander1, WAKEUP, 0, true);                               \
+  } while (0)
+
+#define PWRUP IO_NUM_A4
+#define PWRUP_SET                                                              \
+  do {                                                                         \
+    pcal_set_level(&expander1, PWRUP, 1, true);                                \
+  } while (0)
+#define PWRUP_CLEAR                                                            \
+  do {                                                                         \
+    pcal_set_level(&expander1, PWRUP, 0, true);                                \
+  } while (0)
+
+#define VCOM IO_NUM_A5
+#define VCOM_SET                                                               \
+  do {                                                                         \
+    pcal_set_level(&expander1, VCOM, 1, true);                                 \
+  } while (0)
+#define VCOM_CLEAR                                                             \
+  do {                                                                         \
+    pcal_set_level(&expander1, VCOM, 0, true);                                 \
+  } while (0)
+
+#define OE IO_NUM_A0
+#define OE_SET                                                                 \
+  do {                                                                         \
+    pcal_set_level(&expander1, OE, 1, true);                                   \
+  } while (0)
+#define OE_CLEAR                                                               \
+  do {                                                                         \
+    pcal_set_level(&expander1, OE, 0, true);                                   \
+  } while (0)
+
+#define GMOD IO_NUM_A1
+#define GMOD_SET                                                               \
+  do {                                                                         \
+    pcal_set_level(&expander1, GMOD, 1, true);                                 \
+  } while (0)
+#define GMOD_CLEAR                                                             \
+  do {                                                                         \
+    pcal_set_level(&expander1, GMOD, 0, true);                                 \
+  } while (0)
+
+#define SPV IO_NUM_A2
+#define SPV_SET                                                                \
+  do {                                                                         \
+    pcal_set_level(&expander1, SPV, 1, true);                                  \
+  } while (0)
+#define SPV_CLEAR                                                              \
+  do {                                                                         \
+    pcal_set_level(&expander1, SPV, 0, true);                                  \
+  } while (0)
+
+#define CL 0x01
+#define CL_SET                                                                 \
+  do {                                                                         \
+    GPIO.out_w1ts = CL;                                                        \
+  } while (0)
+#define CL_CLEAR                                                               \
+  do {                                                                         \
+    GPIO.out_w1tc = CL;                                                        \
+  } while (0)
+
+#define CKV 0x01
+#define CKV_SET                                                                \
+  do {                                                                         \
+    GPIO.out1_w1ts.val = CKV;                                                  \
+  } while (0)
+#define CKV_CLEAR                                                              \
+  do {                                                                         \
+    GPIO.out1_w1tc.val = CKV;                                                  \
+  } while (0)
+
+#define SPH 0x02
+#define SPH_SET                                                                \
+  do {                                                                         \
+    GPIO.out1_w1ts.val = SPH;                                                  \
+  } while (0)
+#define SPH_CLEAR                                                              \
+  do {                                                                         \
+    GPIO.out1_w1tc.val = SPH;                                                  \
+  } while (0)
+
+#define LE 0x04
+#define LE_SET                                                                 \
+  do {                                                                         \
+    GPIO.out_w1ts = LE;                                                        \
+  } while (0)
+#define LE_CLEAR                                                               \
+  do {                                                                         \
+    GPIO.out_w1tc = LE;                                                        \
+  } while (0)
+
+#endif /* PINS_H */
