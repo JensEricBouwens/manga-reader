@@ -28,18 +28,13 @@
 
 #include <stdint.h>
 #include <string.h>
+#include "incplate10.h"
+#include "pins.h"
+#include "waveforms.h"
 
 /*
  * Inital rough draft
  */
-
-struct Inkplate10 {
-  // figure out what goes here later
-};
-
-void clean(uint8_t c, uint8_t rep);
-void gpioInit();
-esp_err_t einkOn();
 
 esp_err_t display1b(struct Inkplate10 *self, bool leaveOn) {
   esp_err_t ret = einkOn();
@@ -58,7 +53,7 @@ esp_err_t display1b(struct Inkplate10 *self, bool leaveOn) {
   clean(0, 18);
   clean(2, 1);
 
-  memcpy(m_framebuffer, m_newFramebuffer, E_INK_WIDTH * E_INK_HEIGHT / 8);
+  memcpy(m_framebuffer, m_new_framebuffer, E_INK_WIDTH * E_INK_HEIGHT / 8);
 
   for (int k = 0; k < 5; k++) {
     uint32_t pos = (E_INK_HEIGHT * E_INK_WIDTH / 8) - 1;
@@ -97,7 +92,7 @@ esp_err_t display1b(struct Inkplate10 *self, bool leaveOn) {
   if (!leaveOn)
     einkOff();
 
-  m_blockPartical = false;
+  m_blockPartial = false;
   return ESP_OK;
 }
 
@@ -119,7 +114,7 @@ void clean(uint8_t c, uint8_t rep) {
   for (int k = 0; k < rep; ++k) {
     vscanStart();
     for (int i = 0; i < E_INK_HEIGHT; ++i) {
-      hscanSart(send);
+      hscanStart(send);
       GPIO.out_w1ts = send | CL;
       GPIO.out_w1tc = CL;
       for (int j = 0; j < ((E_INK_WIDTH / 8) - 1); ++j) {
@@ -130,40 +125,40 @@ void clean(uint8_t c, uint8_t rep) {
       };
       GPIO.out_w1ts = CL;
       GPIO.out_w1tc = CL;
-      vsacanEnd();
+      vscanEnd();
     };
     esp_rom_delay_us(230);
   };
 }
 
 void gpioInit() {
-  expander1.setLevel(IO_NUM_B1, 0, true);
+  pcal1_set_level(IO_NUM_B1, 0);
 
-  expander1.setDirection(VCOM, IO_MODE_OUTPUT, true);
-  expander1.setDirection(PWRUP, IO_MODE_OUTPUT, true);
-  expander1.setDirection(WAKEUP, IO_MODE_OUTPUT, true);
-  expander1.setDirection(GPIO0_ENABLE, IO_MODE_OUTPUT, true);
-  expander1.setLevel(GPIO0_ENABLE, 1, true);
+  pcal1_set_direction(VCOM, IO_MODE_OUTPUT);
+  pcal1_set_direction(PWRUP, IO_MODE_OUTPUT);
+  pcal1_set_direction(WAKEUP, IO_MODE_OUTPUT);
+  pcal1_set_direction(GPIO0_ENABLE, IO_MODE_OUTPUT);
+  pcal1_set_level(GPIO0_ENABLE, 1);
 
-  expander1.setDirection(IO_NUM_B6, IO_MODE_OUTPUT, true);
-  expander1.setDirection(IO_NUM_B7, IO_MODE_OUTPUT, true);
-  expander1.setLevel(IO_NUM_B6, 0, true);
-  expander1.setLevel(IO_NUM_B7, 0, true);
+  pcal1_set_direction(IO_NUM_B6, IO_MODE_OUTPUT);
+  pcal1_set_direction(IO_NUM_B7, IO_MODE_OUTPUT);
+  pcal1_set_level(IO_NUM_B6, 0);
+  pcal1_set_level(IO_NUM_B7, 0);
 
   gpio_set_direction(GPIO_NUM_12, GPIO_MODE_INPUT);
   gpio_set_direction(GPIO_NUM_13, GPIO_MODE_INPUT);
   gpio_set_direction(GPIO_NUM_14, GPIO_MODE_INPUT);
   gpio_set_direction(GPIO_NUM_15, GPIO_MODE_INPUT);
 
-  expander1.setDirection(SD_PMOS_PIN, IO_MODE_INPUT, true);
+  pcal1_set_direction(SD_PMOS_PIN, IO_MODE_INPUT);
 
   gpio_set_direction(GPIO_NUM_0, GPIO_MODE_OUTPUT);
   gpio_set_direction(GPIO_NUM_2, GPIO_MODE_OUTPUT);
   gpio_set_direction(GPIO_NUM_32, GPIO_MODE_OUTPUT);
   gpio_set_direction(GPIO_NUM_33, GPIO_MODE_OUTPUT);
-  expander1.setDirection(OE, IO_MODE_OUTPUT, true);
-  expander1.setDirection(GMOD, IO_MODE_OUTPUT, true);
-  expander1.setDirection(SPV, IO_MODE_OUTPUT, true);
+  pcal1_set_direction(OE, IO_MODE_OUTPUT);
+  pcal1_set_direction(GMOD, IO_MODE_OUTPUT);
+  pcal1_set_direction(SPV, IO_MODE_OUTPUT);
 
   gpio_set_direction(GPIO_NUM_4, GPIO_MODE_OUTPUT);
   gpio_set_direction(GPIO_NUM_5, GPIO_MODE_OUTPUT);
@@ -174,24 +169,24 @@ void gpioInit() {
   gpio_set_direction(GPIO_NUM_26, GPIO_MODE_OUTPUT);
   gpio_set_direction(GPIO_NUM_27, GPIO_MODE_OUTPUT);
 
-  expander1.setDirection(IO_NUM_B2, IO_MODE_OUTPUT, true);
-  expander1.setDirection(IO_NUM_B3, IO_MODE_OUTPUT, true);
-  expander1.setDirection(IO_NUM_B4, IO_MODE_OUTPUT, true);
-  expander1.setLevel(IO_NUM_B2, 0, true);
-  expander1.setLevel(IO_NUM_B3, 0, true);
-  expander1.setLevel(IO_NUM_B4, 0, true);
+  pcal1_set_direction(IO_NUM_B2, IO_MODE_OUTPUT);
+  pcal1_set_direction(IO_NUM_B3, IO_MODE_OUTPUT);
+  pcal1_set_direction(IO_NUM_B4, IO_MODE_OUTPUT);
+  pcal1_set_level(IO_NUM_B2, 0);
+  pcal1_set_level(IO_NUM_B3, 0);
+  pcal1_set_level(IO_NUM_B4, 0);
 
-  expander1.setDirection(IO_NUM_B1, IO_MODE_OUTPUT, true);
-  expander1.setLevel(IO_NUM_B1, 0, true);
+  pcal1_set_direction(IO_NUM_B1, IO_MODE_OUTPUT);
+  pcal1_set_level(IO_NUM_B1, 0);
 
   for (uint32_t i = 0; i < 256; ++i)
     m_pinLUT[i] = ((i & 0x03) << 4) | (((i & 0x0C) >> 2) << 18) |
                   (((i & 0x10) >> 4) << 23) | (((i & 0xE0) >> 5) << 25);
 
-  expander2.setPort(IO_PORT_0, 0x00);
-  expander2.setPort(IO_PORT_1, 0x00);
-  expander2.setPortDirection(IO_PORT_0, 0x00);
-  expander2.setPortDirection(IO_PORT_1, 0x00);
+  pcal2_set_port(IO_PORT_0, 0x00);
+  pcal2_set_port(IO_PORT_1, 0x00);
+  pcal2_set_port_direction(IO_PORT_0, 0x00);
+  pcal2_set_port_direction(IO_PORT_1, 0x00);
 }
 
 void pinsAsOutputs() {
@@ -200,9 +195,9 @@ void pinsAsOutputs() {
   gpio_set_direction(GPIO_NUM_32, GPIO_MODE_OUTPUT);
   gpio_set_direction(GPIO_NUM_33, GPIO_MODE_OUTPUT);
 
-  expander1.setDirection(OE, IO_MODE_OUTPUT, true);
-  expander1.setDirection(GMOD, IO_MODE_OUTPUT, true);
-  expander1.setDirection(SPV, IO_MODE_OUTPUT, true);
+  pcal1_set_direction(OE, IO_MODE_OUTPUT);
+  pcal1_set_direction(GMOD, IO_MODE_OUTPUT);
+  pcal1_set_direction(SPV, IO_MODE_OUTPUT);
 
   gpio_set_direction(GPIO_NUM_4, GPIO_MODE_OUTPUT);
   gpio_set_direction(GPIO_NUM_5, GPIO_MODE_OUTPUT);
@@ -221,9 +216,9 @@ esp_err_t einkOn() {
 	WAKEUP_SET;
 	esp_rom_delay_us(5000);
 
-	tps.enableRails();
-	tps.setPowerUpSequence(TPS_PWRUP_SEQ);
-	tps.setPowerDownSequence(TPS_PWRUP_SEQ);
+	tps_enable_rails();
+	tps_set_power_up_sequence(TPS_PWRUP_SEQ);
+	tps_set_power_down_sequence(TPS_PWRUP_SEQ);
 
 	pinsAsOutputs();
 	LE_CLEAR;
@@ -237,12 +232,12 @@ esp_err_t einkOn() {
 	PWRUP_SET;
 	setPanelState(true);
 
-	if (!tps.waitPowerGood(true)) {
+	if (!tps_wait_power_good(true)) {
 		einkOff();
 		return ESP_ERR_TIMEOUT;
 	}
 
-	EPS_LOGI(TAG, "Eink turned on.");
+	ESP_LOGI(TAG, "Eink turned on.");
 
 	VCOM_SET;
 	OE_SET;
